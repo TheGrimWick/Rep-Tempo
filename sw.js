@@ -1,5 +1,5 @@
 // Rep Tempo offline cache. Bump VERSION whenever you upload changed files.
-const VERSION = 'rep-tempo-v4';
+const VERSION = 'rep-tempo-v7';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
