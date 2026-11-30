@@ -1,5 +1,5 @@
 // Rep Tempo offline cache. Bump VERSION whenever you upload changed files.
-const VERSION = 'rep-tempo-v12';
+const VERSION = 'rep-tempo-v13';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 // cache:'reload' skips the browser/GitHub cache so an update always saves the newest files.
 self.addEventListener('install', e => {
