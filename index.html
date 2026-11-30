@@ -12,11 +12,11 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-/* iOS Home Screen apps can report a viewport shorter than the screen (it leaves a strip at the bottom).
-   When running from the Home Screen, size the app to the real screen height instead. */
+/* iOS 27 Home Screen apps can stop drawing ~50pt above the bottom of the screen and fill the rest with the page background.
+   Measure that strip so the tab bar can blend into it. */
 (function(){function fit(){try{var sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!sa)return;
   var land=matchMedia('(orientation: landscape)').matches,full=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),ih=window.innerHeight;
-  document.documentElement.style.setProperty('--app-h',((full>ih&&full-ih<120)?full:ih)+'px')}catch(e){}}
+  var gap=(full>ih&&full-ih<120)?full-ih:0;document.documentElement.style.setProperty('--gap',gap+'px');document.documentElement.classList.toggle('gapfix',gap>0)}catch(e){}}
   fit();addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,300)});addEventListener('pageshow',fit)})();
 </script>
 <title>Rep Tempo</title>
@@ -36,8 +36,10 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 button,summary{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 [hidden]{display:none!important}
 html,body{height:100%}html{background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none;position:fixed;top:0;left:0;right:0;height:var(--app-h,100%)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none;position:fixed;top:0;left:0;right:0;height:100%}
 html{overflow:hidden}
+html.gapfix{background:var(--card)}
+html.gapfix:has(#run.on){background:var(--ph,var(--ready))}
 main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(18px,env(safe-area-inset-top)) max(16px,calc((100% - 528px)/2)) 28px}
 h1{font:800 36px/1.05 var(--num);margin:6px 0 4px}
 h2{font:800 21px/1.15 var(--num);margin:0 0 10px}
@@ -87,7 +89,7 @@ details.exr .ex{padding:0 14px 14px}
 .banner button{margin-left:auto;flex:none}
 .go{flex:none;padding:10px 16px;background:var(--bg);border-top:1px solid var(--line)}
 .go button{display:block;width:100%;max-width:528px;margin:0 auto;min-height:58px;font:800 24px var(--num)}
-.tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:max(0px,calc(env(safe-area-inset-bottom) - var(--gap,0px)));z-index:5}
 .tabs button{border:0;border-radius:0;background:none;min-height:58px;color:var(--mut);font-size:14px;padding:0 4px}
 .tabs button[aria-selected=true]{color:var(--acc);font-weight:800}
 /* progress */
@@ -176,7 +178,7 @@ label.btn{display:inline-grid;place-items:center;min-height:44px;border-radius:1
 #qlist li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0}
 #qlist li span{flex:1}
 /* workout screen */
-#run{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;background:var(--ph,var(--ready));color:#fff;padding:max(14px,env(safe-area-inset-top)) 18px max(14px,env(safe-area-inset-bottom));transition:background .25s;overflow-y:auto}
+#run{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;background:var(--ph,var(--ready));color:#fff;padding:max(14px,env(safe-area-inset-top)) 18px max(14px,calc(env(safe-area-inset-bottom) - var(--gap,0px)));transition:background .25s;overflow-y:auto}
 #run.on{display:flex}
 .top{display:flex;justify-content:space-between;gap:12px;font:700 18px var(--num);opacity:.95}
 .top span:last-child{text-align:right;flex:none}
@@ -280,7 +282,7 @@ label.btn{display:inline-grid;place-items:center;min-height:44px;border-radius:1
     <textarea id="bk" placeholder="Paste a backup here to restore"></textarea>
     <div class="row" style="margin-top:8px"><button id="bkc">Copy backup</button><button id="bkr">Restore from pasted backup</button></div><div class="msg" id="bkm"></div></div>
   <div class="card"><h2>History</h2><button id="clrh" class="warn">Delete all workout history</button><div class="msg" id="clrm"></div></div>
-  <div class="card"><h2>App version</h2><p style="margin:0 0 10px">You're running <b>version 11</b>.</p><button id="upd">Check for updates</button><div class="msg" id="updm"></div></div>
+  <div class="card"><h2>App version</h2><p style="margin:0 0 10px">You're running <b>version 12</b>.</p><button id="upd">Check for updates</button><div class="msg" id="updm"></div></div>
   <p class="mut" style="font-size:14px" id="offl"></p>
 </section>
 </main>
@@ -675,7 +677,7 @@ const nameW=ex=>(ex.name||RT.title)+(ex.load==='bw'?'':' · '+wtxt(ex));
 function enter(cue){
   const g=seg();if(!g)return finish(false);
   const P=RT.plan,ex=P[g.e],n=P.length,pre=n>1?`Lift ${g.e+1}/${n} · `:'';
-  RT.lastBeep=-1;RT.half=false;$('run').style.setProperty('--ph',`var(--${g.k})`);
+  RT.lastBeep=-1;RT.half=false;$('run').style.setProperty('--ph',`var(--${g.k})`);document.documentElement.style.setProperty('--ph',`var(--${g.k})`);
   $('pw').textContent=PH[g.k];$('ps').textContent=g.k==='holdB'?'at the bottom':g.k==='holdT'?'at the top':'';
   $('tName').textContent=nameW(ex);$('cbox').hidden=g.k!=='cardio';$('work').classList.toggle('isc',g.k==='cardio');
   const rest=g.k==='rest'||g.k==='switch';$('restbox').hidden=!rest;$('endset').disabled=rest||g.k==='ready';$('strip').innerHTML='';$('rp').textContent='';
@@ -741,7 +743,7 @@ function finish(stopped){
   Object.entries(last).forEach(([k,idx])=>{if(idx<done){const [e,s]=k.split('-').map(Number);comp[e][s-1]+=isH(P[e])?P[e].dur:1}});
   RT.reps=RT.reps.map((a,e)=>a.map((v,s)=>v==null?comp[e][s]:v));RT.started=started;
   RT.eff=P.map((ex,e)=>RT.reps[e].some((v,s)=>started[e][s]&&v<target(ex))?10:null);RT.wall=(Date.now()-RT.began-RT.pausedMs)/1000;
-  $('work').style.display='none';$('done').hidden=false;$('ctl').hidden=true;$('run').style.setProperty('--ph','var(--rest)');$('tName').textContent=RT.title;$('tSet').textContent='';$('run').scrollTop=0;
+  $('work').style.display='none';$('done').hidden=false;$('ctl').hidden=true;$('run').style.setProperty('--ph','var(--rest)');document.documentElement.style.setProperty('--ph','var(--rest)');$('tName').textContent=RT.title;$('tSet').textContent='';$('run').scrollTop=0;
   $('dlifts').innerHTML=P.map((ex,e)=>isC(ex)?`<div class="dl" data-c="${e}"><div class="h"><span style="font:inherit"><i class="cdot"></i>${esc(ex.name||'Cardio')}</span><span>${ex.mins?ex.mins+' min':''}</span></div><div class="row"><button data-ct="${e}" class="${RT.cd[e]?'sel':''}">${RT.cd[e]?'✓ Done':'Not done · tap to mark done'}</button></div></div>`:started[e].some(Boolean)?`<div class="dl" data-e="${e}">
     <div class="h"><span style="font:inherit">${esc(ex.name||'Lift '+(e+1))}</span><span id="dv${e}"></span></div>
     ${ex.load!=='bw'?`<div class="row"><span style="min-width:62px">${ex.load==='bwplus'?'Added':'Weight'}</span><button data-dw="-1" aria-label="Less weight">−</button><input class="wi" data-dwi inputmode="decimal" value="${showW(ex.wt)}"><button data-dw="1" aria-label="More weight">+</button><span>${S.unit}</span></div>`:'<div class="row"><span>Bodyweight</span></div>'}
