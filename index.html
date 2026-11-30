@@ -271,6 +271,7 @@ label.btn{display:inline-grid;place-items:center;min-height:44px;border-radius:1
     <textarea id="bk" placeholder="Paste a backup here to restore"></textarea>
     <div class="row" style="margin-top:8px"><button id="bkc">Copy backup</button><button id="bkr">Restore from pasted backup</button></div><div class="msg" id="bkm"></div></div>
   <div class="card"><h2>History</h2><button id="clrh" class="warn">Delete all workout history</button><div class="msg" id="clrm"></div></div>
+  <div class="card"><h2>App version</h2><p style="margin:0 0 10px">You're running <b>version 10</b>.</p><button id="upd">Check for updates</button><div class="msg" id="updm"></div></div>
   <p class="mut" style="font-size:14px" id="offl"></p>
 </section>
 </main>
@@ -780,7 +781,13 @@ function exit(){clearInterval(timer);wake(false);try{speechSynthesis.cancel()}ca
 
 /* ---------- boot ---------- */
 drawQ();drawP();drawList();drawS();applyColors();drawQ2();drawCols();drawSnd();loadSounds();drawHome();tab('home');qTimer=setInterval(rotateQuote,8000);
-if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+  let had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}if(!RT)location.reload()})}
+$('upd').onclick=async()=>{const m=$('updm');m.className='msg';m.textContent='Checking…';
+  try{const r=await navigator.serviceWorker.getRegistration();if(!r)throw 0;await r.update();
+    if(r.installing||r.waiting){m.textContent='Update found. Restarting…';setTimeout(()=>location.reload(),1500)}else{m.className='msg ok';m.textContent='You have the latest version.'}}
+  catch(e){m.textContent=navigator.onLine?'Couldn\u2019t check right now. Open the app from your Home Screen and try again.':'You\u2019re offline. Connect to check for updates.'}};
 }
 </script>
 </body>
