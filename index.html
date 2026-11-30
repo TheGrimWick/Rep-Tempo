@@ -181,7 +181,10 @@ label.btn{display:inline-grid;place-items:center;min-height:44px;border-radius:1
 /* workout screen */
 #run{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;background:var(--ph,var(--ready));color:#fff;padding:calc(env(safe-area-inset-top,0px) + 24px) 18px max(14px,calc(env(safe-area-inset-bottom) - var(--gap,0px)));transition:background .25s;overflow-y:auto}
 #run.on{display:flex}
-.top{display:flex;justify-content:space-between;gap:12px;font:700 18px var(--num);opacity:.95}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font:700 18px var(--num);opacity:.95}
+.tr2{display:flex;align-items:center;gap:10px;flex:none}
+#mute{min-height:40px;width:44px;padding:0;display:grid;place-items:center;border-radius:12px}
+#mute svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .top span:last-child{text-align:right;flex:none}
 .ring{position:relative;width:min(76vw,42vh,380px);aspect-ratio:1;margin:2vh auto 0;flex:none}
 .ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
@@ -232,6 +235,7 @@ label.btn{display:inline-grid;place-items:center;min-height:44px;border-radius:1
     <div class="key"><span><i class="k1"></i>Lifted</span><span><i class="k4"></i>Cardio</span><span><i></i>Planned</span><span><i class="k3"></i>Missed</span></div>
     <button id="logc" style="width:100%;margin-top:12px">+ Log cardio</button><div class="logc" id="logcbox" hidden></div></div>
   <div class="card today" id="today"></div>
+  <div class="banner" id="bknag" hidden><span>It's been a while since your last backup. Save one to Files so your routines are safe.</span><button id="bknow">Back up</button></div>
   <div class="tiles" id="tiles"></div>
 </section>
 
@@ -273,17 +277,25 @@ label.btn{display:inline-grid;place-items:center;min-height:44px;border-radius:1
     <p class="mut" style="margin:0 0 6px;font-size:15px">Record a short cue (up to 3 s) or upload an audio file (mp3, m4a, wav). Your sound plays instead of the beep and spoken word for that cue. Sounds stay on this phone and aren't part of the backup.</p>
     <div id="snds"></div><div class="msg" id="sndmsg"></div></div>
   <div class="card togs"><h2>Sound &amp; screen</h2>
-    <label><input type="checkbox" id="snd"> Sounds at each phase (beeps or your own)</label>
-    <label><input type="checkbox" id="vc"> Spoken cues (down, hold, up)</label>
-    <label><input type="checkbox" id="sil"> Play sound even with the silent switch on</label>
+    <span class="lab">Cues during a workout</span>
+    <div class="seg" id="cues"><button data-cu="tones">Tones</button><button data-cu="voice">Voice</button><button data-cu="both">Both</button><button data-cu="silent">Silent</button></div>
+    <p class="mut" id="cuenote" style="margin:8px 0 4px;font-size:14px"></p>
+    <span class="lab" style="margin-top:8px">Hear the tones</span>
+    <div class="chips" id="tryt"><span class="chip"><button data-tt="down">↓ Down</button></span><span class="chip"><button data-tt="up">↑ Up</button></span><span class="chip"><button data-tt="hold">Hold</button></span><span class="chip"><button data-tt="rest">Rest</button></span><span class="chip"><button data-tt="side">Switch sides</button></span><span class="chip"><button data-tt="tick">3-2-1</button></span><span class="chip"><button data-tt="done">Done</button></span></div>
+    <label><input type="checkbox" id="sil"> Play sound even with the silent switch on (may pause music)</label>
     <div class="f" style="margin-top:8px"><label for="rdy">Get-ready countdown (sec)</label><div class="st" style="max-width:220px"><button id="rdym" aria-label="Less">−</button><input id="rdy" inputmode="numeric"><button id="rdyp" aria-label="More">+</button></div></div>
     <p class="mut" style="margin:0;font-size:14px">The screen stays awake during a workout where your iPhone allows it. If it dims, set Settings › Display › Auto-Lock to Never while you train.</p></div>
-  <div class="card"><h2>Back up your data</h2>
-    <p class="mut" style="margin-top:0;font-size:15px">Lifts, routines and history live only on this phone. Copy a backup into Notes now and then; paste it back here to restore.</p>
-    <textarea id="bk" placeholder="Paste a backup here to restore"></textarea>
-    <div class="row" style="margin-top:8px"><button id="bkc">Copy backup</button><button id="bkr">Restore from pasted backup</button></div><div class="msg" id="bkm"></div></div>
+  <div class="card" id="datacard"><h2>Your data</h2>
+    <p class="mut" style="margin-top:0;font-size:15px">Lifts, routines, history and settings are saved on this phone and survive app updates. A backup file in Files or iCloud Drive also survives deleting the app or a new phone.</p>
+    <p style="margin:0 0 10px;font-size:15px" id="bkstat"></p>
+    <button class="pri" id="bkf" style="width:100%">Save backup to Files</button>
+    <label class="btn" style="width:100%;margin-top:8px">Restore from a backup file<input type="file" id="bkin" accept=".json,application/json,text/plain" hidden></label>
+    <div class="msg" id="bkm"></div>
+    <details style="margin-top:10px"><summary class="mut" style="font-size:15px;padding:6px 0">Copy or paste a backup as text instead</summary>
+      <textarea id="bk" placeholder="Paste a backup here to restore" style="margin-top:8px"></textarea>
+      <div class="row" style="margin-top:8px"><button id="bkc">Copy backup</button><button id="bkr">Restore from pasted text</button></div></details></div>
   <div class="card"><h2>History</h2><button id="clrh" class="warn">Delete all workout history</button><div class="msg" id="clrm"></div></div>
-  <div class="card"><h2>App version</h2><p style="margin:0 0 10px">You're running <b>version 14</b>.</p><button id="upd">Check for updates</button><div class="msg" id="updm"></div></div>
+  <div class="card"><h2>App version</h2><p style="margin:0 0 10px">You're running <b>version 16</b>.</p><button id="upd">Check for updates</button><div class="msg" id="updm"></div></div>
   <p class="mut" style="font-size:14px" id="offl"></p>
 </section>
 </main>
@@ -298,7 +310,7 @@ label.btn{display:inline-grid;place-items:center;min-height:44px;border-radius:1
 <div id="toast" role="status"></div>
 
 <section id="run" aria-live="polite">
-  <div class="top"><span id="tName"></span><span id="tSet"></span></div>
+  <div class="top"><span id="tName"></span><span class="tr2"><span id="tSet"></span><button id="mute" aria-label="Mute cues"></button></span></div>
   <div id="work" style="display:flex;flex-direction:column">
     <div class="ring"><svg viewBox="0 0 200 200"><circle class="tr" cx="100" cy="100" r="88"/><circle class="pg" id="pg" cx="100" cy="100" r="88" stroke-dasharray="552.9" stroke-dashoffset="0"/></svg>
       <div class="in"><div id="pw">Ready</div><div id="pn">5</div><div id="ps"></div></div></div>
@@ -350,7 +362,8 @@ const clamp=(k,v)=>{const f=XF.find(x=>x[0]===k);v=Math.min(f[3],Math.max(f[2],v
 const key=n=>String(n||'').trim().toLowerCase();
 
 /* ---------- data ---------- */
-let S=Object.assign({sound:true,voice:true,silent:false,ready:5,unit:'lb',quoteMode:'builtin',myQuotes:[],colors:{}},store.get('rt-set',{}));
+let S=Object.assign({sound:true,voice:true,cues:null,silent:false,ready:5,unit:'lb',quoteMode:'builtin',myQuotes:[],colors:{}},store.get('rt-set',{}));
+if(!S.cues)S.cues=!S.sound&&!S.voice?'silent':'tones';
 let Q=fixEx(Object.assign({sets:4,reps:8,down:3,holdB:1,up:1,rest:90},store.get('rt-q',{})));
 let presets=store.get('rt-presets',[{name:'Slow squat',sets:4,reps:8,down:3,holdB:1,up:1,holdT:0,rest:120,order:'down',load:'weights',wt:40.82},{name:'Pull-up',sets:3,reps:6,down:3,holdB:0,up:1,holdT:1,rest:90,order:'up',load:'bw',wt:0}]).map(fixEx);
 let routines=store.get('rt-routines',[{id:uid(),name:'Sample: Full body A',sw:120,ex:[
@@ -359,7 +372,10 @@ let routines=store.get('rt-routines',[{id:uid(),name:'Sample: Full body A',sw:12
   {name:'Dumbbell row',sets:3,reps:10,down:2,holdB:0,up:1,holdT:1,rest:60,order:'up',load:'weights',wt:11.34}]}]);
 routines.forEach(r=>r.ex=r.ex.map(fixEx));
 let hist=store.get('rt-hist',[]);
-const saveAll=()=>{store.set('rt-set',S);store.set('rt-q',Q);store.set('rt-presets',presets);store.set('rt-routines',routines);store.set('rt-hist',hist)};
+const dataSnap=()=>({app:'rep-tempo',v:2,saved:Date.now(),S,Q,presets,routines,hist});
+let mirrorT=null;
+const saveAll=()=>{store.set('rt-set',S);store.set('rt-q',Q);store.set('rt-presets',presets);store.set('rt-routines',routines);store.set('rt-hist',hist);
+  clearTimeout(mirrorT);mirrorT=setTimeout(()=>{try{idb.put('snap',JSON.stringify(dataSnap()),'data')}catch(e){}},700)};
 
 /* ---------- units (weights are stored in kg, shown in your unit) ---------- */
 const LB=2.20462;
@@ -523,6 +539,7 @@ function drawHome(){
       <button class="${doneToday?'':'pri '}big2" data-hgo="${routines.indexOf(r)}">${doneToday?'Do it again':'Start '+esc(r.name)}</button>`).join('<hr>')
     :`<div class="when">Today · ${DAYS[t]}</div><h3>${doneToday?'Nice work today':'Rest day'}</h3><p class="mut" style="margin:4px 0 0">${doneToday?'You already trained today.':'Nothing scheduled.'}${nextTxt}</p><div class="row" style="margin-top:12px"><button data-tab="routines">Pick a routine</button><button data-tab="quick">Quick lift</button></div>`;
   const ready=liftHistory().filter(l=>advice(l).c==='up').length,last=hist.find(h=>h.ts),streakW=(()=>{let w=0;for(let k=0;k<52;k++){const a=mon-k*7*864e5;if(hist.some(h=>h.ts>=a&&h.ts<a+7*864e5))w++;else if(k>0)break}return w})();
+  $('bknag').hidden=!((routines.length||hist.length)&&(!S.lastBackup||Date.now()-S.lastBackup>7*864e5)&&!(S.nagSnooze&&Date.now()-S.nagSnooze<3*864e5));
   $('tiles').innerHTML=`<button class="tile" data-tab="prog"><b>${ready}</b><span>Lift${ready===1?'':'s'} ready to go heavier</span></button>
     <button class="tile" data-tab="prog"><b>${streakW}</b><span>Week${streakW===1?'':'s'} in a row with a workout</span></button>
     <button class="tile" data-tab="prog" style="grid-column:1/-1;min-height:0"><span>Last workout</span><b style="font-size:19px">${last?esc(last.name)+' · '+new Date(last.ts).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}):'None yet'}</b></button>`}
@@ -534,6 +551,7 @@ function drawLogC(){const names=[...new Set(hist.flatMap(h=>(h.ex||[]).filter(x=
   <div class="row"><button class="pri" id="lcsave" style="flex:1">✓ Mark done today</button><button id="lccancel">Cancel</button></div>`}
 $('v-home').addEventListener('input',e=>{if(e.target.id==='lcn')LC.name=e.target.value;if(e.target.id==='lcm')LC.mins=Math.max(0,Math.round(num(e.target.value)))});
 $('v-home').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='bknow'){S.nagSnooze=Date.now();saveAll();saveBackupFile().then(()=>{if(!$('bkm').classList.contains('ok'))toast('Backup not saved')});$('bknag').hidden=true;return}
   if(b.id==='logc'){$('logcbox').hidden=false;b.hidden=true;drawLogC();return}
   if(b.id==='lccancel'){$('logcbox').hidden=true;$('logc').hidden=false;return}
   if(b.dataset.lcn!=null){LC.name=b.dataset.lcn;$('lcn').value=LC.name;return}
@@ -610,14 +628,14 @@ $('colreset').onclick=()=>{S.colors={};saveAll();applyColors();drawCols();toast(
 /* custom sounds, kept on this phone in IndexedDB */
 const SNDS=[['down','Down'],['up','Up'],['hold','Hold (any hold)'],['rest','Rest starts'],['tick','3-2-1 countdown tick'],['done','Workout complete']];
 const SK={down:'down',up:'up',holdB:'hold',holdT:'hold',hold:'hold',rest:'rest',switch:'rest'};
-const idb={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('rep-tempo',1);r.onupgradeneeded=()=>r.result.createObjectStore('sounds');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
-  async op(m,fn){const db=await this.open();return new Promise((res,rej)=>{const tx=db.transaction('sounds',m),q=fn(tx.objectStore('sounds'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)})},
-  get(k){return this.op('readonly',s=>s.get(k))},put(k,v){return this.op('readwrite',s=>s.put(v,k))},del(k){return this.op('readwrite',s=>s.delete(k))}};
+const idb={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('rep-tempo',2);r.onupgradeneeded=()=>{const d=r.result;['sounds','data'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n)})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+  async op(m,fn,st='sounds'){const db=await this.open();return new Promise((res,rej)=>{const tx=db.transaction(st,m),q=fn(tx.objectStore(st));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)})},
+  get(k,st){return this.op('readonly',s=>s.get(k),st)},put(k,v,st){return this.op('readwrite',s=>s.put(v,k),st)},del(k,st){return this.op('readwrite',s=>s.delete(k),st)}};
 const SBLOB={},SDEC={},SNAME={};let rec=null;
 const getAC=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}return ac};
 async function decodeSnd(k){if(!SBLOB[k]||!getAC())return;try{const ab=await SBLOB[k].arrayBuffer();SDEC[k]=await new Promise((res,rej)=>ac.decodeAudioData(ab,res,rej))}catch(e){SDEC[k]=null;SNAME[k]=(SNAME[k]||'Sound')+' (this file can’t be played)'}}
 async function loadSounds(){try{for(const [k] of SNDS){const v=await idb.get(k);if(v){SBLOB[k]=v.blob;SNAME[k]=v.name;await decodeSnd(k)}}}catch(e){}drawSnd()}
-function playCustom(k){if(!S.sound||!k)return false;const b=SDEC[k];if(!b||!ac)return false;try{ac.resume();const src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start();src.stop(ac.currentTime+Math.min(b.duration,3));return true}catch(e){return false}}
+function playCustom(k,force){if(!(force||tonesOn())||!k)return false;const b=SDEC[k];if(!b||!ac)return false;try{ac.resume();const src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start();src.stop(ac.currentTime+Math.min(b.duration,3));return true}catch(e){return false}}
 function drawSnd(){$('snds').innerHTML=SNDS.map(([k,l])=>`<div class="srow"><div class="h"><b>${l}</b><small>${SNAME[k]?esc(SNAME[k]):'Default'}</small></div>
   <div class="row"><button data-sp="${k}" ${SDEC[k]?'':'disabled'}>▶ Play</button><button data-sr="${k}">Record</button><label class="btn">Upload<input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac" data-su="${k}" hidden></label><button data-sx="${k}" class="warn" ${SNAME[k]?'':'disabled'}>Reset</button></div></div>`).join('')}
 async function saveSnd(k,blob,name){const m=$('sndmsg');if(blob.size>3e6){m.textContent='That file is too big; keep cues under about 3 MB and a few seconds long.';return}
@@ -632,14 +650,30 @@ $('snds').addEventListener('click',async e=>{const b=e.target.closest('button');
       mr.start();b.classList.add('recing');b.textContent='Stop';m.textContent='Recording… say your cue (stops after 3 s).';mr.t=setTimeout(()=>{if(mr.state!=='inactive')mr.stop()},3000)}
     catch(err){m.textContent='The microphone isn’t available here. Allow microphone access for this app, or use Upload instead.'}}});
 $('snds').addEventListener('change',e=>{const k=e.target.dataset.su,f=e.target.files&&e.target.files[0];if(k&&f)saveSnd(k,f,f.name);e.target.value=''});
-function drawS(){$('snd').checked=S.sound;$('vc').checked=S.voice;$('sil').checked=S.silent;$('rdy').value=S.ready;$('units').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===S.unit))}
+function drawS(){$('cues').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cu===S.cues));
+  $('cuenote').textContent={tones:'Tones play over your music without stopping it. Each phase has its own sound.',voice:'Spoken words. On iPhone, the voice pauses Spotify and other music while you work out.',both:'Tones plus spoken words. On iPhone, the voice pauses Spotify and other music while you work out.',silent:'No sound at all. Follow the colours and the countdown on screen.'}[S.cues];$('sil').checked=S.silent;$('rdy').value=S.ready;$('units').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===S.unit))}
 $('units').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.unit=b.dataset.u;saveAll();drawS();drawQ();drawP();editing?drawEx(-1):drawList();drawProg()};
-$('snd').onchange=e=>{S.sound=e.target.checked;saveAll()};$('vc').onchange=e=>{S.voice=e.target.checked;saveAll()};$('sil').onchange=e=>{S.silent=e.target.checked;audioMode();saveAll()};
+$('cues').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.cues=b.dataset.cu;saveAll();drawS()};
+$('tryt').onclick=e=>{const b=e.target.closest('button');if(!b)return;unlock(true);playCustom(b.dataset.tt,true)||earcon(b.dataset.tt,true)};$('sil').onchange=e=>{S.silent=e.target.checked;audioMode();saveAll()};
 const setRdy=v=>{S.ready=Math.max(0,Math.min(60,Math.round(v)));$('rdy').value=S.ready;saveAll()};
 $('rdym').onclick=()=>setRdy(S.ready-1);$('rdyp').onclick=()=>setRdy(S.ready+1);$('rdy').onchange=e=>setRdy(num(e.target.value));
 let clrArm=0;$('clrh').onclick=()=>{if(Date.now()-clrArm<3000){hist=[];saveAll();drawProg();$('clrm').textContent='History deleted.';$('clrh').textContent='Delete all workout history';return}clrArm=Date.now();$('clrh').textContent='Tap again to delete everything'};
-$('bkc').onclick=async()=>{const t=JSON.stringify({app:'rep-tempo',v:2,S,Q,presets,routines,hist});$('bk').value=t;
+$('bkc').onclick=async()=>{const t=JSON.stringify(dataSnap());S.lastBackup=Date.now();saveAll();drawBk();$('bk').value=t;
   try{await navigator.clipboard.writeText(t);$('bkm').className='msg ok';$('bkm').textContent='Copied. Paste it into a note to keep it safe.'}catch(e){$('bk').select();$('bkm').textContent='Copy was blocked: the backup is selected in the box, copy it from there.'}};
+function restoreData(d){if(!d||d.app!=='rep-tempo')throw 0;
+  S=Object.assign(S,d.S);Q=fixEx(d.Q);presets=(d.presets||[]).map(fixEx);routines=d.routines||[];routines.forEach(r=>r.ex=r.ex.map(fixEx));hist=d.hist||[];saveAll();
+  drawQ();drawP();drawS();applyColors();drawQ2();drawCols();editing=null;drawList();drawProg();drawHome();drawBk()}
+const ago=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<1?'today':d===1?'yesterday':d+' days ago'};
+function drawBk(){const n=routines.length,l=presets.length,h=hist.length;
+  $('bkstat').innerHTML=`On this phone: <b>${n}</b> routine${n===1?'':'s'}, <b>${l}</b> saved lift${l===1?'':'s'}, <b>${h}</b> workout${h===1?'':'s'}.<br>Last backup file: <b>${S.lastBackup?ago(S.lastBackup):'never'}</b>.`}
+async function saveBackupFile(){const m=$('bkm'),name=`rep-tempo-backup-${new Date().toISOString().slice(0,10)}.json`,f=new File([JSON.stringify(dataSnap(),null,1)],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Rep Tempo backup'});S.lastBackup=Date.now();saveAll();drawBk();drawHome();m.className='msg ok';m.textContent='Backup saved. Keep it in Files or iCloud Drive.';return}}
+  catch(e){if(e&&e.name==='AbortError'){m.className='msg';m.textContent='Backup not saved.';return}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();S.lastBackup=Date.now();saveAll();drawBk();drawHome();m.className='msg ok';m.textContent='Backup downloaded: '+name}
+  catch(e){m.className='msg';m.textContent='Couldn\u2019t save a file here. Use "Copy or paste a backup as text" below instead.'}}
+$('bkf').onclick=saveBackupFile;
+$('bkin').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const m=$('bkm');
+  try{restoreData(JSON.parse(await f.text()));m.className='msg ok';m.textContent='Restored from '+f.name+'.';toast('Data restored')}catch(err){m.className='msg';m.textContent='That file isn\u2019t a Rep Tempo backup.'}};
 $('bkr').onclick=()=>{try{const d=JSON.parse($('bk').value);if(d.app!=='rep-tempo')throw 0;
   S=Object.assign(S,d.S);Q=fixEx(d.Q);presets=(d.presets||[]).map(fixEx);routines=d.routines||[];routines.forEach(r=>r.ex=r.ex.map(fixEx));hist=d.hist||[];saveAll();
   drawQ();drawP();drawS();applyColors();drawQ2();drawCols();editing=null;drawList();drawProg();drawHome();$('bkm').className='msg ok';$('bkm').textContent='Restored.'}
@@ -647,7 +681,7 @@ $('bkr').onclick=()=>{try{const d=JSON.parse($('bk').value);if(d.app!=='rep-temp
 
 /* ---------- tabs ---------- */
 const TABS=['home','routines','quick','prog','set'];
-function tab(t){TABS.forEach(x=>{$('v-'+x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',x===t)});$('gobar').hidden=t!=='quick';if(t==='prog')drawProg();if(t==='home')drawHome();scrollTop()}
+function tab(t){TABS.forEach(x=>{$('v-'+x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',x===t)});$('gobar').hidden=t!=='quick';if(t==='prog')drawProg();if(t==='home')drawHome();if(t==='set')drawBk();scrollTop()}
 TABS.forEach(x=>$('t-'+x).onclick=()=>tab(x));
 const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 if(!standalone&&!store.get('rt-inst',false))$('inst').hidden=false;
@@ -657,10 +691,23 @@ $('offl').textContent=standalone?'Running from your Home Screen. Works offline.'
 /* ---------- audio, speech, wake ---------- */
 let ac=null;
 function audioMode(){try{if(navigator.audioSession)navigator.audioSession.type=S.silent?'playback':'ambient'}catch(e){}}
-function unlock(){audioMode();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-  try{if(S.voice&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
-function beep(f,d=.12,v=.35){if(!S.sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='square';g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-function say(t){if(!S.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.15;speechSynthesis.speak(u)}catch(e){}}
+function unlock(test){audioMode();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  try{if(voiceOn()&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+const tonesOn=()=>(S.cues==='tones'||S.cues==='both')&&!(RT&&RT.muted),voiceOn=()=>(S.cues==='voice'||S.cues==='both')&&!(RT&&RT.muted);
+function tone(f1,f2,t0,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t0);if(f2!==f1)o.frequency.exponentialRampToValueAtTime(f2,t0+d);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v||.45,t0+.015);g.gain.setValueAtTime(v||.45,t0+d*.6);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+d+.03)}
+/* each phase has its own shape: falling = down, rising = up, double tap = hold, long low = rest, triple blip = switch sides */
+const EAR={down:t=>tone(1046,392,t,.32,'triangle',.55),up:t=>tone(392,1046,t,.32,'triangle',.55),
+  hold:t=>{tone(784,784,t,.08,'square',.22);tone(784,784,t+.14,.08,'square',.22)},
+  rest:t=>{tone(330,330,t,.7,'sine',.6);tone(494,494,t,.7,'sine',.25)},
+  side:t=>[0,.11,.22].forEach(d=>tone(1175,1175,t+d,.07,'square',.2)),
+  ready:t=>tone(587,587,t,.25,'sine',.5),
+  tick:t=>tone(1400,1400,t,.05,'square',.18),
+  done:t=>[523,659,784,1046].forEach((f,i)=>tone(f,f,t+i*.13,.22,'triangle',.5))};
+const EMAP={down:'down',up:'up',holdB:'hold',holdT:'hold',hold:'hold',rest:'rest',switch:'rest',side:'side',ready:'ready',cardio:'ready',tick:'tick',done:'done'};
+function earcon(k,force){if(!(force||tonesOn())||!ac)return;const f=EAR[EMAP[k]];if(!f)return;try{ac.resume();f(ac.currentTime+.02)}catch(e){}}
+function beep(f,d=.12,v=.35){if(!tonesOn()||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='square';g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function say(t){if(!voiceOn()||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.15;speechSynthesis.speak(u)}catch(e){}}
 const TONE={side:600,cardio:600,hold:880,down:520,holdB:880,up:700,holdT:880,rest:440,switch:440,ready:440};
 let lock=null;async function wake(on){try{if(on&&navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}else if(!on&&lock){lock.release();lock=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(RT&&!document.hidden){wake(true);try{ac&&ac.resume()}catch(e){}}});
@@ -678,8 +725,11 @@ function startPlan(plan,sw,title,src){
     if(e<plan.length-1&&!isC(plan[e+1]))tl.push({k:'switch',d:Math.max(sw,10),e,s:ex.sets,r:0})});
   RT={plan,title,src,tl,i:0,t0:performance.now(),paused:false,pa:0,pausedMs:0,began:Date.now(),reps:plan.map(x=>Array(x.sets).fill(null)),eff:plan.map(()=>null),lastBeep:-1,stopArm:0,restTot:0,cur:null,hi:null,cd:plan.map(()=>null)};
   $('run').className='on';$('work').style.display='flex';$('done').hidden=true;$('ctl').hidden=false;$('pause').textContent='Pause';$('stop').textContent='Stop';
-  enter(true);clearInterval(timer);timer=setInterval(tick,100)}
+  drawMute();enter(true);clearInterval(timer);timer=setInterval(tick,100)}
 const seg=()=>RT.tl[RT.i];
+const SPK='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',SPKX='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+function drawMute(){const m=!RT||RT.muted||S.cues==='silent';$('mute').innerHTML=m?SPKX:SPK;$('mute').setAttribute('aria-label',m?'Turn cues on':'Mute cues')}
+$('mute').onclick=()=>{if(!RT)return;if(S.cues==='silent'){toast('Cues are set to Silent in Settings');return}RT.muted=!RT.muted;if(RT.muted)try{speechSynthesis.cancel()}catch(e){}drawMute();toast(RT.muted?'Cues muted':'Cues on')};
 const nameW=ex=>(ex.name||RT.title)+(ex.load==='bw'?'':' · '+wtxt(ex));
 function enter(cue){
   const g=seg();if(!g)return finish(false);
@@ -698,7 +748,7 @@ function enter(cue){
   else{const SL=g.sd===1?'Left':g.sd===2?'Right':'';$('tSet').textContent=pre+`Set ${g.s} of ${ex.sets}`+(SL?' · '+SL:'');$('rp').textContent=(isH(ex)?`Hold ${fmt(ex.dur)}`:`Rep ${g.r} of ${ex.reps}`)+(SL?' · '+SL:'');const nt=RT.tl[RT.i+1];
     $('nx').textContent=nt?(nt.k==='rest'||nt.k==='switch'?'Next: rest':nt.k==='side'?'Next: switch sides':'Next: '+PH[nt.k].toLowerCase()+(nt.k==='holdB'?' at bottom':nt.k==='holdT'?' at top':'')):'Last phase!';drawStrip(g)}
   if(cue&&playCustom(SK[g.k])){}
-  else if(cue){beep(TONE[g.k],rest?.4:.14);
+  else if(cue){earcon(g.k);
     if(g.k==='rest')say('Rest. '+Math.round(g.d)+' seconds');
     else if(g.k==='switch')say('Next up: '+(P[g.e+1].name||'next lift'));
     else if(g.k==='cardio')say('Cardio. '+(ex.name||'')+(ex.mins?'. '+ex.mins+' minutes':'')+'. Tap done when you finish.');
@@ -716,7 +766,7 @@ function tick(){
   $('pn').textContent=sec>=60?fmt(sec):sec;$('pn').classList.toggle('mm',sec>=60);$('pg').setAttribute('stroke-dashoffset',(552.9*(1-frac)).toFixed(1));
   const sb=$('sb');if(sb)sb.style.width=((1-frac)*100)+'%';
   if(g.k==='hold'&&g.d>=20&&!RT.half&&el>=g.d/2){RT.half=true;say('Halfway')}
-  if((g.k==='rest'||g.k==='switch'||g.k==='ready'||g.k==='hold'||g.k==='side')&&sec<=3&&sec>0&&sec!==RT.lastBeep){RT.lastBeep=sec;playCustom('tick')||beep(660,.08,.25)}}
+  if((g.k==='rest'||g.k==='switch'||g.k==='ready'||g.k==='hold'||g.k==='side')&&sec<=3&&sec>0&&sec!==RT.lastBeep){RT.lastBeep=sec;playCustom('tick')||earcon('tick')}}
 function showRest(){const [e,s]=RT.cur;$('rlab').textContent=`${isH(RT.plan[e])?'Seconds held':'Reps you got'}${RT.plan[e].sides?' (weaker side)':''}: ${RT.plan[e].name?RT.plan[e].name+', ':''}set ${s+1}`;$('rcount').textContent=RT.reps[e][s]}
 $('rm').onclick=()=>{const [e,s]=RT.cur;RT.reps[e][s]=Math.max(0,RT.reps[e][s]-(isH(RT.plan[e])?5:1));showRest()};
 $('rpl').onclick=()=>{const [e,s]=RT.cur;RT.reps[e][s]=Math.min(target(RT.plan[e]),RT.reps[e][s]+(isH(RT.plan[e])?5:1));showRest()};
@@ -761,7 +811,7 @@ function finish(stopped){
     <div class="efg">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-ef="${n}" aria-label="Effort ${n}">${n}</button>`).join('')}</div>
     <p class="dj" id="dj${e}"></p></div>`:`<div class="dl"><div class="h"><span style="font:inherit">${esc(ex.name||'Lift '+(e+1))}</span><span>Not started</span></div></div>`).join('');
   const anyLift=P.some((x,e)=>!isC(x)&&started[e].some(Boolean));$('done').querySelector('p').hidden=!anyLift;$('done').querySelector('h1').textContent=anyLift?'Rate your lifts':'Workout done';
-  if(!stopped&&!playCustom('done')){beep(880,.15);setTimeout(()=>beep(1175,.3),180);say('Workout complete. Rate your lifts.')}
+  if(!stopped&&!playCustom('done')){earcon('done');say('Workout complete. Rate your lifts.')}
   report()}
 $('dlifts').addEventListener('click',e=>{const b=e.target.closest('button'),box=e.target.closest('.dl');if(!b||!box||!RT)return;
   if(b.dataset.ct!=null){const i=+b.dataset.ct;RT.cd[i]=!RT.cd[i];b.classList.toggle('sel',RT.cd[i]);b.textContent=RT.cd[i]?'✓ Done':'Not done · tap to mark done';return report()}const i=+box.dataset.e,ex=RT.plan[i];
@@ -801,7 +851,10 @@ function exit(){clearInterval(timer);wake(false);try{speechSynthesis.cancel()}ca
   document.addEventListener('click',e=>{if(rp&&e.isTrusted){rp=false;e.stopPropagation();e.preventDefault()}},true)}
 
 /* ---------- boot ---------- */
-drawQ();drawP();drawList();drawS();applyColors();drawQ2();drawCols();drawSnd();loadSounds();drawHome();tab('home');qTimer=setInterval(rotateQuote,8000);
+drawQ();drawP();drawList();drawS();applyColors();drawQ2();drawCols();drawSnd();loadSounds();drawBk();drawHome();tab('home');
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+(async()=>{let empty=true;try{empty=!localStorage.getItem('rt-routines')&&!localStorage.getItem('rt-hist')&&!localStorage.getItem('rt-presets')}catch(e){}
+  try{const snap=await idb.get('snap','data');if(empty&&snap){restoreData(JSON.parse(snap));toast('Your data was restored from the safety copy')}else if(!snap)saveAll()}catch(e){}})();qTimer=setInterval(rotateQuote,8000);
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
   let had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}if(!RT)location.reload()})}
