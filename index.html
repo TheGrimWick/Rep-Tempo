@@ -11,6 +11,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<script>
+/* iOS Home Screen apps can report a viewport shorter than the screen (it leaves a strip at the bottom).
+   When running from the Home Screen, size the app to the real screen height instead. */
+(function(){function fit(){try{var sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!sa)return;
+  var land=matchMedia('(orientation: landscape)').matches,full=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),ih=window.innerHeight;
+  document.documentElement.style.setProperty('--app-h',((full>ih&&full-ih<120)?full:ih)+'px')}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,300)});addEventListener('pageshow',fit)})();
+</script>
 <title>Rep Tempo</title>
 <style>
 /* VOICE: a coach's stopwatch and training log: blunt, legible from across the rack.
@@ -28,7 +36,8 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 button,summary{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 [hidden]{display:none!important}
 html,body{height:100%}html{background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none;position:fixed;top:0;left:0;right:0;height:var(--app-h,100%)}
+html{overflow:hidden}
 main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(18px,env(safe-area-inset-top)) max(16px,calc((100% - 528px)/2)) 28px}
 h1{font:800 36px/1.05 var(--num);margin:6px 0 4px}
 h2{font:800 21px/1.15 var(--num);margin:0 0 10px}
@@ -271,7 +280,7 @@ label.btn{display:inline-grid;place-items:center;min-height:44px;border-radius:1
     <textarea id="bk" placeholder="Paste a backup here to restore"></textarea>
     <div class="row" style="margin-top:8px"><button id="bkc">Copy backup</button><button id="bkr">Restore from pasted backup</button></div><div class="msg" id="bkm"></div></div>
   <div class="card"><h2>History</h2><button id="clrh" class="warn">Delete all workout history</button><div class="msg" id="clrm"></div></div>
-  <div class="card"><h2>App version</h2><p style="margin:0 0 10px">You're running <b>version 10</b>.</p><button id="upd">Check for updates</button><div class="msg" id="updm"></div></div>
+  <div class="card"><h2>App version</h2><p style="margin:0 0 10px">You're running <b>version 11</b>.</p><button id="upd">Check for updates</button><div class="msg" id="updm"></div></div>
   <p class="mut" style="font-size:14px" id="offl"></p>
 </section>
 </main>
